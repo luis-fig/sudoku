@@ -1,4 +1,4 @@
--- | Estatísticas de um tabuleiro.
+-- Estatísticas de um tabuleiro.
 module Stats
   ( Estatisticas (..)
   , estatisticas
@@ -6,7 +6,7 @@ module Stats
 
 import Model
 
--- | Número de células de cada tipo.
+-- Número de células de cada tipo.
 data Estatisticas = Estatisticas
   { nPistas :: Int
   , nPreenchidas :: Int
@@ -14,7 +14,7 @@ data Estatisticas = Estatisticas
   }
   deriving (Eq, Show)
 
--- | Conta as células de cada tipo com um único fold sobre o tabuleiro.
+-- Conta as células de cada tipo com um único fold sobre o tabuleiro.
 estatisticas :: Tabuleiro -> Estatisticas
 estatisticas = foldr contar (Estatisticas 0 0 0) . concat
   where

@@ -1,5 +1,4 @@
--- | Testes das Fases 1 e 2. Sem dependências externas: cada teste é um par
--- (descrição, resultado). Executar com @cabal test@.
+-- Testes das Fases 1 e 2. Sem dependências externas: cada teste é um par (descrição, resultado). Executar com @cabal test@.
 module Main (main) where
 
 import Board
@@ -9,9 +8,7 @@ import Solver
 import Stats
 import System.Exit (exitFailure, exitSuccess)
 
--- ---------------------------------------------------------------------------
 -- Dados de teste
-
 textoPuzzle :: String
 textoPuzzle =
   unlines
@@ -40,8 +37,7 @@ textoSolucao =
     , "345286179"
     ]
 
--- | A solução com 4 células em branco que se podem trocar entre si
--- (1 e 3 nas linhas 3 e 4, colunas 5 e 8): tem exatamente 2 soluções.
+-- A solução com 4 células em branco que se podem trocar entre si (1 e 3 nas linhas 3 e 4, colunas 5 e 8): tem exatamente 2 soluções.
 textoMultiplo :: String
 textoMultiplo =
   unlines
@@ -56,8 +52,7 @@ textoMultiplo =
     , "345286179"
     ]
 
--- | Tabuleiro válido sem solução: a célula (0,8) não admite nenhum valor
--- (a linha tem 1 a 8 e a coluna tem o 9).
+-- Tabuleiro válido sem solução: a célula (0,8) não admite nenhum valor (a linha tem 1 a 8 e a coluna tem o 9).
 textoSemSolucao :: String
 textoSemSolucao = unlines (["12345678.", "........9"] ++ replicate 7 ".........")
 
@@ -79,21 +74,18 @@ multiplo = carregar textoMultiplo
 semSolucao :: Tabuleiro
 semSolucao = carregar textoSemSolucao
 
--- | Só os valores numéricos, para comparar tabuleiros sem distinguir
--- 'Fixa' de 'Preenchida'.
+-- Só os valores numéricos, para comparar tabuleiros sem distinguir 'Fixa' de 'Preenchida'.
 valores :: Tabuleiro -> [[Int]]
 valores = map valoresDe
 
--- | A dica do puzzle é uma célula que só admite o valor indicado.
+-- A dica do puzzle é uma célula que só admite o valor indicado.
 dicaValida :: Bool
 dicaValida =
   case dica puzzle of
     Just (p, n) -> candidatos puzzle p == [n]
     Nothing -> False
 
--- ---------------------------------------------------------------------------
 -- Testes
-
 testes :: [(String, Bool)]
 testes =
   [ -- Parsing

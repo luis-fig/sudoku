@@ -3,9 +3,9 @@
 Trabalho prático de Programação Funcional (UTAD) — **Fase 2: lógica funcional e transformação de dados**.
 
 Grupo: 
-Gabriel Alves al2025167532
-Samuel Sacramento al2025169833
-Luís Figueiredo al2025159370
+- Gabriel Alves al2025167532
+- Samuel Sacramento al2025169833
+- Luís Figueiredo al2025159370
 
 ## Estado do projeto
 
