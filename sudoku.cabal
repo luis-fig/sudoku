@@ -17,11 +17,8 @@ library
     exposed-modules:  Model
                       Board
                       Parsing
-<<<<<<< HEAD
                       Solver
                       Stats
-=======
->>>>>>> 2a26fe41d2fd42097b2fef22a86282c0bb455477
 
 executable sudoku
     import:           comum

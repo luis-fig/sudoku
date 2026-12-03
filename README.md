@@ -2,11 +2,7 @@
 
 Trabalho prático de Programação Funcional (UTAD) — **Fase 2: lógica funcional e transformação de dados**.
 
-Grupo:
-- Gabriel Alves (2025167532)
-- Luís Figueiredo (2025159370)
-- Samuel Sacramento (2025169823)
-<<<<<<< HEAD
+Grupo: _preencher com os nomes e números dos elementos_
 
 ## Estado do projeto
 
@@ -18,11 +14,6 @@ Grupo:
 
 ## Como usar
 
-=======
-
-## Como usar
-
->>>>>>> 2a26fe41d2fd42097b2fef22a86282c0bb455477
 Na raiz do projeto (precisa de GHC e Cabal):
 
 ```bash
@@ -35,22 +26,15 @@ cabal test          # testes
 
 | Ficheiro | Conteúdo |
 |---|---|
-<<<<<<< HEAD
 | `src/Model.hs` | Tipos: `Celula` (`Vazia`, `Fixa`, `Preenchida`), `Posicao`, `Tabuleiro`, `Erro` |
 | `src/Board.hs` | Acesso a linhas, colunas e blocos, candidatos, validação, `jogar` e `apagar` |
 | `src/Parsing.hs` | Leitura de um tabuleiro a partir de texto (81 caracteres) |
 | `src/Solver.hs` | *Solver* com *backtracking*, contagem de soluções e dicas |
 | `src/Stats.hs` | Estatísticas do tabuleiro |
-=======
-| `src/Model.hs` | Tipos: `Celula` (`Vazia`, `Fixa`, `Preenchida`), `Posicao`, `Tabuleiro` |
-| `src/Board.hs` | Funções puras: acesso a linhas, colunas e blocos, candidatos, validação |
-| `src/Parsing.hs` | Leitura de um tabuleiro a partir de texto (81 caracteres) |
->>>>>>> 2a26fe41d2fd42097b2fef22a86282c0bb455477
 | `app/Main.hs` | Demonstração (único módulo com IO) |
 | `test/Spec.hs` | Testes |
 | `data/` | Puzzle de exemplo e a sua solução |
 
-<<<<<<< HEAD
 ## Novidades da Fase 2
 
 **Jogadas com `Either`.** `jogar :: Posicao -> Int -> Tabuleiro -> Either Erro Tabuleiro`
@@ -100,16 +84,3 @@ sem solução).
 - Menu no terminal para jogar, com leitura de comandos.
 - Guardar e carregar jogo, com `Either` no parsing.
 - Relatório final.
-=======
-## O que está feito
-
-- Modelo de domínio com um tipo algébrico próprio (`Celula`), que distingue as pistas do puzzle dos valores do jogador.
-- Funções puras: `linha`, `coluna`, `bloco`, `celulaEm`, `celulasVazias`, `substituir`, `candidatos`, `tabuleiroValido`, `tabuleiroResolvido`.
-- Recursão explícita em `valoresDe` e `semDuplicados`.
-- `Maybe` em `celulaEm` e em `lerTabuleiro`.
-
-## Fases seguintes
-
-- **Fase 2:** jogadas com `Either`, *solver* com *backtracking*, estatísticas.
-- **Fase 3:** menu no terminal, guardar e carregar jogo, relatório.
->>>>>>> 2a26fe41d2fd42097b2fef22a86282c0bb455477
