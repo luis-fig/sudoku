@@ -1,6 +1,6 @@
 cabal-version:      2.4
 name:               sudoku
-version:            0.1.0.0
+version:            0.2.0.0
 synopsis:           Sudoku em Haskell - Trabalho Pratico de Programacao Funcional
 build-type:         Simple
 extra-source-files: README.md
@@ -17,6 +17,8 @@ library
     exposed-modules:  Model
                       Board
                       Parsing
+                      Solver
+                      Stats
 
 executable sudoku
     import:           comum
