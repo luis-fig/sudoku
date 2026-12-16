@@ -1,6 +1,6 @@
 # Sudoku em Haskell
 
-Trabalho prático de Programação Funcional (UTAD) — **Fase 2: lógica funcional e transformação de dados**.
+Trabalho prático de Programação Funcional (UTAD) — **Fase 3 — Sudoku no terminal**.
 
 Grupo: 
 - Gabriel Alves al2025167532
@@ -12,18 +12,45 @@ Grupo:
 | Fase | Objetivo | Estado |
 |---|---|---|
 | 1 | Modelação e núcleo funcional | Feita |
-| 2 | Jogadas com `Either`, *solver*, estatísticas | **Esta versão** |
-| 3 | Menu no terminal, guardar e carregar jogo, relatório | Por fazer |
+| 2 | Jogadas com `Either`, *solver*, estatísticas | Feita |
+| 3 | Menu no terminal, guardar e carregar jogo, relatório | Esta versão |
 
 ## Como usar
 
-Na raiz do projeto (precisa de GHC e Cabal):
+Na raiz do projeto (GHC 9.0 ou superior e Cabal):
 
 ```bash
 cabal build         # compilar
-cabal run sudoku    # demonstração (lê data/puzzle.txt)
+cabal run sudoku    # jogar (lê data/puzzle.txt)
 cabal test          # testes
 ```
+
+## Como jogar
+
+O objetivo é completar cada linha, coluna e bloco 3×3 com os números de 1 a 9 sem repetições.
+As posições no menu começam em 1. No código começam em 0. Um ponto indica uma casa vazia. O asterisco identifica as tuas jogadas (por exemplo, `4*`), mesmo ao carregar o jogo ou consultar a solução.
+
+Para demonstrar o jogo, introduz um comando por linha.
+
+```text
+jogar 1 1 9
+jogar 1 3 4
+guardar
+apagar 1 3
+carregar
+dica
+resolver
+sair
+```
+
+A primeira jogada falha porque a pista é fixa. A segunda coloca um 4.
+Após apagar e carregar, o 4 volta a aparecer e continua editável.
+Cada gravação substitui o jogo anterior em `data/jogo.txt`. Os dígitos são pistas,
+as letras de a até i representam jogadas de 1 a 9 e os pontos são casas vazias.
+O comando `resolver` mostra uma solução e regressa ao jogo sem o alterar.
+O comando `sair` termina sem guardar automaticamente.
+
+O relatório técnico está em [docs/relatorio.pdf](docs/relatorio.pdf).
 
 ## Estrutura
 
@@ -31,14 +58,14 @@ cabal test          # testes
 |---|---|
 | `src/Model.hs` | Tipos: `Celula` (`Vazia`, `Fixa`, `Preenchida`), `Posicao`, `Tabuleiro`, `Erro` |
 | `src/Board.hs` | Acesso a linhas, colunas e blocos, candidatos, validação, `jogar` e `apagar` |
-| `src/Parsing.hs` | Leitura de um tabuleiro a partir de texto (81 caracteres) |
+| `src/Parsing.hs` | Leitura de puzzles e conversão de jogos para texto e vice-versa |
 | `src/Solver.hs` | *Solver* com *backtracking*, contagem de soluções e dicas |
 | `src/Stats.hs` | Estatísticas do tabuleiro |
-| `app/Main.hs` | Demonstração (único módulo com IO) |
+| `app/Main.hs` | Menu e IO da aplicação |
 | `test/Spec.hs` | Testes |
 | `data/` | Puzzle de exemplo e a sua solução |
 
-## Novidades da Fase 2
+## Lógica do jogo
 
 **Jogadas com `Either`.** `jogar :: Posicao -> Int -> Tabuleiro -> Either Erro Tabuleiro`
 devolve o novo tabuleiro ou o primeiro erro: `ForaDosLimites`, `CelulaFixa`,
@@ -69,7 +96,7 @@ com um único `foldr`.
 | Recursão | `valoresDe`, `semDuplicados`, `procurar` (backtracking) |
 | Funções de ordem superior | `map`, `filter` (compreensões), `all`, `concatMap`, `minimumBy` |
 | Fold | `estatisticas` (`foldr`) |
-| Composição | `listToMaybe . solucoes`, `length . take limite . solucoes`, `unlines . map (map mostrarCelula)` |
+| Composição | `listToMaybe . solucoes`, `length . take limite . solucoes`, `unlines . map (map escrever)` |
 | `Maybe` | `celulaEm`, `lerTabuleiro`, `resolver`, `dica` |
 | `Either` | `jogar`, `apagar` |
 | Lazy evaluation | `solucoes` |
@@ -82,8 +109,5 @@ com um único `foldr`.
 (fora do tabuleiro, célula fixa, valores inválidos, os três conflitos, tabuleiro
 sem solução).
 
-## Fase 3
 
-- Menu no terminal para jogar, com leitura de comandos.
-- Guardar e carregar jogo, com `Either` no parsing.
-- Relatório final.
+

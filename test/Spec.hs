@@ -1,7 +1,8 @@
--- Testes das Fases 1 e 2. Sem dependências externas: cada teste é um par (descrição, resultado). Executar com @cabal test@.
+-- Testes das Fases 1 a 3. Sem dependências externas: cada teste é um par (descrição, resultado). Executar com @cabal test@.
 module Main (main) where
 
 import Board
+import Data.Either (isLeft)
 import Model
 import Parsing
 import Solver
@@ -92,6 +93,10 @@ testes =
     ("lerTabuleiro: puzzle valido", lerTabuleiro textoPuzzle /= Nothing)
   , ("lerTabuleiro: 80 celulas", lerTabuleiro (take 80 (filter (/= '\n') textoPuzzle)) == Nothing)
   , ("lerTabuleiro: carater invalido", lerTabuleiro ('x' : drop 1 textoPuzzle) == Nothing)
+  , ("guardar e carregar jogada", lerJogo (guardarJogo (substituir (0,2) (Preenchida 4) puzzle)) == Right (substituir (0,2) (Preenchida 4) puzzle))
+  , ("jogo incompleto", isLeft (lerJogo "123"))
+  , ("jogo com conflito", isLeft (lerJogo ("55" ++ replicate 79 '.')))
+  , ("jogo com letra invalida", isLeft (lerJogo ('j' : replicate 80 '.')))
   , -- Acesso
     ("celulaEm: pista", celulaEm (0, 0) puzzle == Just (Fixa 5))
   , ("celulaEm: vazia", celulaEm (0, 2) puzzle == Just Vazia)
@@ -171,3 +176,4 @@ main = do
       putStrLn "Testes falhados:"
       mapM_ (putStrLn . ("  - " ++)) falhados
       exitFailure
+
