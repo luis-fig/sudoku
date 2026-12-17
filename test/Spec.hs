@@ -86,6 +86,14 @@ dicaValida =
     Just (p, n) -> candidatos puzzle p == [n]
     Nothing -> False
 
+-- Aplica uma sequência de operações, parando no primeiro erro.
+encadear :: [Tabuleiro -> Either Erro Tabuleiro] -> Tabuleiro -> Either Erro Tabuleiro
+encadear [] t = Right t
+encadear (f : fs) t =
+  case f t of
+    Left e -> Left e
+    Right t' -> encadear fs t'
+
 -- Testes
 testes :: [(String, Bool)]
 testes =
@@ -127,8 +135,8 @@ testes =
   , ("substituir: valor correto mantem a validade", tabuleiroValido (substituir (0, 2) (Preenchida 4) puzzle))
   , -- Jogar: casos normais
     ("jogar: valor valido", jogar (0, 2) 4 puzzle == Right (substituir (0, 2) (Preenchida 4) puzzle))
-  , ("jogar: corrigir um valor do jogador", (jogar (0, 2) 4 puzzle >>= jogar (0, 2) 1) == Right (substituir (0, 2) (Preenchida 1) puzzle))
-  , ("jogar: repetir o mesmo valor", (jogar (0, 2) 4 puzzle >>= jogar (0, 2) 4) == Right (substituir (0, 2) (Preenchida 4) puzzle))
+  , ("jogar: corrigir um valor do jogador", encadear [jogar (0, 2) 4, jogar (0, 2) 1] puzzle == Right (substituir (0, 2) (Preenchida 1) puzzle))
+  , ("jogar: repetir o mesmo valor", encadear [jogar (0, 2) 4, jogar (0, 2) 4] puzzle == Right (substituir (0, 2) (Preenchida 4) puzzle))
   , -- Jogar: casos limite
     ("jogar: ultima coluna da primeira linha", jogar (0, 8) 2 puzzle == Right (substituir (0, 8) (Preenchida 2) puzzle))
   , ("jogar: primeira coluna da ultima linha", jogar (8, 0) 1 puzzle == Right (substituir (8, 0) (Preenchida 1) puzzle))
@@ -143,13 +151,22 @@ testes =
   , ("jogar: conflito na coluna", jogar (0, 3) 8 puzzle == Left ConflitoColuna)
   , ("jogar: conflito no bloco", jogar (1, 1) 8 puzzle == Left ConflitoBloco)
   , -- Apagar
-    ("apagar: desfaz uma jogada", (jogar (0, 2) 4 puzzle >>= apagar (0, 2)) == Right puzzle)
+    ("apagar: desfaz uma jogada", encadear [jogar (0, 2) 4, apagar (0, 2)] puzzle == Right puzzle)
   , ("apagar: celula fixa", apagar (0, 0) puzzle == Left CelulaFixa)
   , ("apagar: fora do tabuleiro", apagar (9, 9) puzzle == Left ForaDosLimites)
   , -- Solver
-    ("resolver: encontra a solucao do puzzle", fmap valores (resolver puzzle) == Just (valores solucao))
-  , ("resolver: o resultado esta resolvido", fmap tabuleiroResolvido (resolver puzzle) == Just True)
-  , ("resolver: mantem as pistas", fmap (celulaEm (0, 0)) (resolver puzzle) == Just (Just (Fixa 5)))
+    ("resolver: encontra a solucao do puzzle",
+      case resolver puzzle of
+        Just s -> valores s == valores solucao
+        Nothing -> False)
+  , ("resolver: o resultado esta resolvido",
+      case resolver puzzle of
+        Just s -> tabuleiroResolvido s
+        Nothing -> False)
+  , ("resolver: mantem as pistas",
+      case resolver puzzle of
+        Just s -> celulaEm (0, 0) s == Just (Fixa 5)
+        Nothing -> False)
   , ("resolver: tabuleiro ja resolvido", resolver solucao == Just solucao)
   , ("resolver: tabuleiro sem solucao", resolver semSolucao == Nothing)
   , ("resolver: tabuleiro invalido", resolver (substituir (0, 2) (Preenchida 5) puzzle) == Nothing)
@@ -163,12 +180,15 @@ testes =
   , -- Estatisticas
     ("estatisticas: puzzle", estatisticas puzzle == Estatisticas 30 0 51)
   , ("estatisticas: solucao", estatisticas solucao == Estatisticas 81 0 0)
-  , ("estatisticas: depois de uma jogada", fmap estatisticas (jogar (0, 2) 4 puzzle) == Right (Estatisticas 30 1 50))
+  , ("estatisticas: depois de uma jogada",
+      case jogar (0, 2) 4 puzzle of
+        Right t -> estatisticas t == Estatisticas 30 1 50
+        Left _ -> False)
   ]
 
 main :: IO ()
 main = do
-  let falhados = [nome | (nome, ok) <- testes, not ok]
+  let falhados = map fst (filter (not . snd) testes)
   putStrLn ("Testes executados: " ++ show (length testes))
   if null falhados
     then putStrLn "Todos os testes passaram." >> exitSuccess

@@ -7,6 +7,7 @@ module Board
   , bloco
   , celulaEm
   , celulasVazias
+  , gruposDe
   , substituir
     -- * Regras
   , valoresDe
@@ -20,7 +21,6 @@ module Board
   , apagar
   ) where
 
-import Data.List (transpose)
 import Model
 
 -- Acesso
@@ -34,10 +34,11 @@ coluna j t = map (!! j) t
 
 -- As 9 células do bloco 3x3 que contém a posição dada.
 bloco :: Posicao -> Tabuleiro -> [Celula]
-bloco (l, c) t = [t !! i !! j | i <- [l0 .. l0 + 2], j <- [c0 .. c0 + 2]]
+bloco (l, c) t = foldr (++) [] (map linhaDoBloco [l0 .. l0 + 2])
   where
     l0 = 3 * (l `div` 3)
     c0 = 3 * (c `div` 3)
+    linhaDoBloco i = take 3 (drop c0 (t !! i))
 
 -- Célula numa posição; 'Nothing' se a posição estiver fora do tabuleiro.
 celulaEm :: Posicao -> Tabuleiro -> Maybe Celula
@@ -47,17 +48,28 @@ celulaEm (l, c) t
 
 -- Posições das células vazias, por ordem de leitura.
 celulasVazias :: Tabuleiro -> [Posicao]
-celulasVazias t =
-  [(l, c) | (l, r) <- zip [0 ..] t, (c, x) <- zip [0 ..] r, x == Vazia]
+celulasVazias t = vazias 0 t
+  where
+    vazias _ [] = []
+    vazias l (r : rs) = vaziasNaLinha l 0 r ++ vazias (l + 1) rs
+
+    vaziasNaLinha _ _ [] = []
+    vaziasNaLinha l c (Vazia : cs) = (l, c) : vaziasNaLinha l (c + 1) cs
+    vaziasNaLinha l c (_ : cs) = vaziasNaLinha l (c + 1) cs
+
+-- Divide uma lista em grupos de n elementos (o último pode ser menor).
+gruposDe :: Int -> [a] -> [[a]]
+gruposDe _ [] = []
+gruposDe n xs = take n xs : gruposDe n (drop n xs)
 
 -- Novo tabuleiro com a célula da posição dada substituída.
 -- O original não é alterado; uma posição inválida não tem efeito.
 -- Não verifica as regras do jogo (para isso, ver 'jogar').
 substituir :: Posicao -> Celula -> Tabuleiro -> Tabuleiro
-substituir (l, c) nova t =
-  [ [if (i, j) == (l, c) then nova else x | (j, x) <- zip [0 ..] r]
-  | (i, r) <- zip [0 ..] t
-  ]
+substituir (l, c) nova t = map substituirLinha (zip [0 ..] t)
+  where
+    substituirLinha (i, r) =
+      map (\(j, x) -> if (i, j) == (l, c) then nova else x) (zip [0 ..] r)
 
 -- Regras
 -- Valores numéricos de uma lista de células (ignora as vazias).
@@ -77,7 +89,7 @@ semDuplicados (x : xs) = x `notElem` xs && semDuplicados xs
 candidatos :: Tabuleiro -> Posicao -> [Int]
 candidatos t p@(l, c) =
   case celulaEm p t of
-    Just Vazia -> [n | n <- [1 .. 9], n `notElem` usados]
+    Just Vazia -> filter (\n -> n `notElem` usados) [1 .. 9]
     _ -> []
   where
     usados = valoresDe (linha l t ++ coluna c t ++ bloco p t)
@@ -87,15 +99,16 @@ bemFormado :: Tabuleiro -> Bool
 bemFormado t =
   length t == 9
     && all ((== 9) . length) t
-    && all (`elem` [1 .. 9]) (concatMap valoresDe t)
+    && all (all (`elem` [1 .. 9]) . valoresDe) t
 
 -- Bem formado e sem valores repetidos em nenhuma linha, coluna ou bloco (pode ter células vazias).
 tabuleiroValido :: Tabuleiro -> Bool
 tabuleiroValido t =
   bemFormado t && all (semDuplicados . valoresDe) grupos
   where
-    blocos = [bloco (l, c) t | l <- [0, 3, 6], c <- [0, 3, 6]]
-    grupos = t ++ transpose t ++ blocos
+    colunas = map (\j -> coluna j t) [0 .. 8]
+    blocos = foldr (++) [] (map (\l -> map (\c -> bloco (l, c) t) [0, 3, 6]) [0, 3, 6])
+    grupos = t ++ colunas ++ blocos
 
 -- Válido e sem células vazias.
 tabuleiroResolvido :: Tabuleiro -> Bool

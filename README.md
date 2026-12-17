@@ -1,6 +1,6 @@
 # Sudoku em Haskell
 
-Trabalho prático de Programação Funcional (UTAD) — **Fase 3 — Sudoku no terminal**.
+Trabalho prático de Programação Funcional (UTAD)
 
 Grupo: 
 - Gabriel Alves al2025167532
@@ -9,11 +9,11 @@ Grupo:
 
 ## Estado do projeto
 
-| Fase | Objetivo | Estado |
-|---|---|---|
-| 1 | Modelação e núcleo funcional | Feita |
-| 2 | Jogadas com `Either`, *solver*, estatísticas | Feita |
-| 3 | Menu no terminal, guardar e carregar jogo, relatório | Esta versão |
+| Fase | Objetivo |
+|---|---|
+| 1 | Modelação e núcleo funcional |
+| 2 | Jogadas com `Either`, *solver*, estatísticas |
+| 3 | Menu no terminal, guardar e carregar jogo, relatório |
 
 ## Como usar
 
@@ -71,17 +71,19 @@ O relatório técnico está em [docs/relatorio.pdf](docs/relatorio.pdf).
 devolve o novo tabuleiro ou o primeiro erro: `ForaDosLimites`, `CelulaFixa`,
 `ValorInvalido`, `ConflitoLinha`, `ConflitoColuna` ou `ConflitoBloco`.
 `apagar` desfaz uma jogada, mas não apaga pistas. Como as funções devolvem
-`Either`, as jogadas encadeiam-se com `>>=`:
+`Either`, as jogadas encadeiam-se explicitamente com `case`:
 
 ```haskell
-jogar (0, 2) 4 puzzle >>= jogar (0, 3) 8   -- Left ConflitoColuna
+case jogar (0, 2) 4 puzzle of
+  Left erro -> Left erro
+  Right t -> jogar (0, 3) 8 t   -- Left ConflitoColuna
 ```
 
 **Solver.** `resolver :: Tabuleiro -> Maybe Tabuleiro` usa *backtracking*: escolhe
-a célula vazia com menos candidatos (`minimumBy (comparing ...)`), experimenta cada
-candidato e continua por recursão. As soluções são geradas por demanda (*lazy
-evaluation*), por isso `contarSolucoes 2` pára assim que encontra duas e
-`solucaoUnica` não calcula mais do que isso.
+recursivamente a célula vazia com menos candidatos, experimenta cada candidato e
+continua por recursão. As soluções são geradas por demanda (*lazy evaluation*),
+por isso `contarSolucoes 2` pára assim que encontra duas e `solucaoUnica` não
+calcula mais do que isso.
 
 **Dica.** `dica` devolve, com `Maybe`, uma célula que só admite um valor.
 
@@ -93,12 +95,12 @@ com um único `foldr`.
 | Conceito | Onde |
 |---|---|
 | Tipos algébricos | `Celula`, `Erro`, `Estatisticas` |
-| Recursão | `valoresDe`, `semDuplicados`, `procurar` (backtracking) |
-| Funções de ordem superior | `map`, `filter` (compreensões), `all`, `concatMap`, `minimumBy` |
-| Fold | `estatisticas` (`foldr`) |
-| Composição | `listToMaybe . solucoes`, `length . take limite . solucoes`, `unlines . map (map escrever)` |
+| Recursão | `valoresDe`, `semDuplicados`, `celulasVazias`, `melhorCelula`, `procurar` (backtracking) |
+| Funções de ordem superior | `map`, `filter`, `zipWith`, `foldr`, `encadear` (testes) |
+| Fold | `estatisticas` (`foldr`), `procurar` (`foldr`) |
+| Composição | `contarSolucoes` (`length . take limite . solucoes`), `estatisticas` (`foldr contar ... . concat`), `guardarJogo` |
 | `Maybe` | `celulaEm`, `lerTabuleiro`, `resolver`, `dica` |
-| `Either` | `jogar`, `apagar` |
+| `Either` | `jogar`, `apagar`, `lerJogo` |
 | Lazy evaluation | `solucoes` |
 | Pureza e IO | Só `app/Main.hs` faz IO |
 
@@ -108,6 +110,3 @@ com um único `foldr`.
 (cantos do tabuleiro, valores 1 e 9, puzzle com duas soluções) e casos de erro
 (fora do tabuleiro, célula fixa, valores inválidos, os três conflitos, tabuleiro
 sem solução).
-
-
-
